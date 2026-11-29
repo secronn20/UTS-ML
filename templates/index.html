@@ -1,0 +1,192 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purchase Prediction | Machine Learning</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header class="navbar">
+            <div class="brand">
+                <div class="brand-icon">ML</div>
+                <div>
+                    <h2>PurchasePredict</h2>
+                    <p>Machine Learning Dashboard</p>
+                </div>
+            </div>
+            <span class="status"><span></span> Model Active</span>
+        </header>
+
+        <main>
+            <section class="hero">
+                <span class="eyebrow">LOGISTIC REGRESSION MODEL</span>
+                <h1>Prediksi Keputusan<br><span>Pembelian Produk</span></h1>
+                <p>
+                    Prediksi kemungkinan pelanggan membeli produk berdasarkan
+                    usia dan estimasi gaji menggunakan algoritma Logistic Regression.
+                </p>
+            </section>
+
+            <section class="content-grid">
+                <div class="panel form-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <span class="section-label">INPUT DATA</span>
+                            <h2>Data Pelanggan</h2>
+                        </div>
+                        <div class="heading-icon">↗</div>
+                    </div>
+
+                    <form method="POST">
+                        <div class="form-group">
+                            <label for="age">Usia Pelanggan</label>
+                            <div class="input-wrapper">
+                                <input
+                                    type="number"
+                                    id="age"
+                                    name="age"
+                                    placeholder="Contoh: 25"
+                                    min="1"
+                                    step="1"
+                                    value="{{ request.form.get('age', '') }}"
+                                    required
+                                >
+                                <span>Tahun</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="salary">Estimasi Gaji</label>
+                            <div class="input-wrapper">
+                                <span class="prefix">$</span>
+                                <input
+                                    type="number"
+                                    id="salary"
+                                    name="salary"
+                                    placeholder="Contoh: 50000"
+                                    min="0"
+                                    step="any"
+                                    value="{{ request.form.get('salary', '') }}"
+                                    required
+                                >
+                            </div>
+                            <small>Masukkan estimasi gaji dalam satuan dataset.</small>
+                        </div>
+
+                        <button type="submit" class="predict-button">
+                            <span>Prediksi Sekarang</span>
+                            <span>→</span>
+                        </button>
+                    </form>
+
+                    <div class="form-note">
+                        <span>ⓘ</span>
+                        Hasil prediksi berdasarkan model yang telah dilatih.
+                    </div>
+                </div>
+
+                <div class="panel result-panel">
+                    <span class="section-label">PREDICTION RESULT</span>
+                    <h2>Hasil Prediksi</h2>
+
+                    {% if result %}
+                        <div class="result-status {% if result.prediction == 1 %}success{% else %}neutral{% endif %}">
+                            <div class="result-symbol">
+                                {% if result.prediction == 1 %}✓{% else %}—{% endif %}
+                            </div>
+                            <div>
+                                <small>Keputusan pelanggan</small>
+                                <h3>{{ result.label }}</h3>
+                            </div>
+                        </div>
+
+                        <div class="probability-title">
+                            <span>Probabilitas Prediksi</span>
+                            <span>100%</span>
+                        </div>
+
+                        <div class="probability-item">
+                            <div class="probability-label">
+                                <span>Tidak Membeli</span>
+                                <strong>{{ result.prob_not }}%</strong>
+                            </div>
+                            <div class="progress">
+                                <div class="bar gray" style="width: {{ result.prob_not }}%"></div>
+                            </div>
+                        </div>
+
+                        <div class="probability-item">
+                            <div class="probability-label">
+                                <span>Membeli</span>
+                                <strong>{{ result.prob_yes }}%</strong>
+                            </div>
+                            <div class="progress">
+                                <div class="bar blue" style="width: {{ result.prob_yes }}%"></div>
+                            </div>
+                        </div>
+
+                        <div class="customer-summary">
+                            <div>
+                                <small>Usia</small>
+                                <strong>{{ result.age }} tahun</strong>
+                            </div>
+                            <div>
+                                <small>Estimasi Gaji</small>
+                                <strong>${{ "{:,.2f}".format(result.salary) }}</strong>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="empty-result">
+                            <div class="empty-icon">◎</div>
+                            <h3>Belum Ada Prediksi</h3>
+                            <p>Masukkan data pelanggan pada formulir untuk melihat hasil prediksi.</p>
+                        </div>
+                    {% endif %}
+
+                    {% if error %}
+                        <div class="error-message">{{ error }}</div>
+                    {% endif %}
+                </div>
+            </section>
+
+            <section class="info-grid">
+                <div class="info-card">
+                    <span class="info-icon">01</span>
+                    <div>
+                        <h3>Algoritma</h3>
+                        <p>Logistic Regression</p>
+                    </div>
+                </div>
+                <div class="info-card">
+                    <span class="info-icon">02</span>
+                    <div>
+                        <h3>Fitur Prediksi</h3>
+                        <p>Age & Estimated Salary</p>
+                    </div>
+                </div>
+                <div class="info-card">
+                    <span class="info-icon">03</span>
+                    <div>
+                        <h3>Accuracy</h3>
+                        <p>83.75%</p>
+                    </div>
+                </div>
+                <div class="info-card">
+                    <span class="info-icon">04</span>
+                    <div>
+                        <h3>ROC-AUC</h3>
+                        <p>90.53%</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>Machine Learning UTS Project · Logistic Regression</p>
+        </footer>
+    </div>
+</body>
+</html>
